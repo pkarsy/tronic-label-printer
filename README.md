@@ -66,7 +66,8 @@ Linux has no Bluetooth adapter at all and the printer is unreachable.
 
 Prebuilt static binaries are on the
 [releases page](https://github.com/pkarsy/tronic-label-printer/releases).
-Download one, make it executable, and put it on your PATH:
+Download one, then mark it executable and put it on your PATH (release assets
+are not executable after download):
 
 ```sh
 chmod +x label-linux-amd64
