@@ -305,5 +305,5 @@ and sizes/positions it to fill the label.
 
 ## Development
 
-Created with the **Reasonix** coding agent using **DeepSeek** AI, and minimal manual editing.
+Created with **DeepSeek** AI, and minimal manual editing.
 
