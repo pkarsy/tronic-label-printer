@@ -62,7 +62,22 @@ It does not build on Windows (there is no `x/sys/unix` there), and **WSL2 is not
 a way around that**: the stock WSL2 kernel is built without `CONFIG_BT`, so its
 Linux has no Bluetooth adapter at all and the printer is unreachable.
 
-## Build
+## Download
+
+Prebuilt static binaries are on the
+[releases page](https://github.com/pkarsy/tronic-label-printer/releases).
+Download one, make it executable, and put it on your PATH:
+
+```sh
+chmod +x label-linux-amd64
+mv label-linux-amd64 ~/bin/label   # any directory on your PATH
+```
+
+No Go toolchain is needed for a release binary. It is still Linux-only and
+needs BlueZ (`bluetoothctl`) and the printer's classic Bluetooth SPP radio.
+Checksums are published alongside the binaries in `SHA256SUMS`.
+
+## Build from source
 
 Pure Go — **no cgo and no C toolchain** required. A bare `go build` gives you
 `label`:
