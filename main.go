@@ -179,7 +179,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, "  Without TEXT: session mode - connects once and prints one label per stdin line.")
 		fmt.Fprintln(os.Stderr, "  With TEXT at a terminal: print it, then stay for more (-once, or a pipe, prints one and exits).")
 		fmt.Fprintln(os.Stderr, "  Text rules: a space (or a long word) allows a two-line split, used when it makes the font bigger;")
-		fmt.Fprintln(os.Stderr, "     a '\\n' in the text breaks the line exactly there; -autosplit 0 never splits on its own.")
+		fmt.Fprintln(os.Stderr, "     a '\\n' in the text breaks the line exactly there (e.g. 'BOX\\n12', quoted in a shell);")
+		fmt.Fprintln(os.Stderr, "     -autosplit 0 never splits on its own.")
 		fmt.Fprintln(os.Stderr, "  -status: just report the printer's state (does not print a label).")
 		fmt.Fprintln(os.Stderr, "  -auto-off N: set the printer's auto power-off timer to N minutes (N >= 1) and exit.")
 		fmt.Fprintln(os.Stderr, "     A session holds the printer awake while it runs, so once you stop, a small value is fine.")
@@ -400,6 +401,7 @@ func runSession(addr, name string, cfg config, idle time.Duration, first string)
 			fmt.Printf("✓ %s\n", first)
 		}
 		fmt.Println("Connected. Type another label, or Ctrl-D to stop.")
+		fmt.Println("Line break: write \\n in the text, e.g. BOX\\n12.")
 	} else {
 		// One battery reading for the whole session, before the prompt: the print
 		// loop itself stays quiet.
@@ -408,11 +410,15 @@ func runSession(addr, name string, cfg config, idle time.Duration, first string)
 		}
 		fmt.Println("Ready. Type text + Enter to print a label.")
 		fmt.Println("Up arrow recalls previous labels.")
+		fmt.Println("Line break: write \\n in the text, e.g. BOX\\n12.")
 		fmt.Printf("Exit with Ctrl-D or after %s idle.\n", idle)
 	}
 
 	lr := newLineReader()
 	defer lr.Close()
+	if first != "" {
+		lr.AddHistory(first)
+	}
 
 	// The reader does all the work (read -> print) so that we never write on top
 	// of the prompt. The main goroutine just measures inactivity.
@@ -1616,6 +1622,12 @@ func (l *lineReader) RestoreTerminal() {
 func (l *lineReader) Close() {
 	if l.rl != nil {
 		_ = l.rl.Close()
+	}
+}
+
+func (l *lineReader) AddHistory(text string) {
+	if l.rl != nil && text != "" {
+		_ = l.rl.SaveHistory(text)
 	}
 }
 
